@@ -1,0 +1,26 @@
+{
+  "name": "best-grades-lms",
+  "version": "1.0.0",
+  "description": "A fully functional Learning Management System with multi-tenant support",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "http-server -p 8000",
+    "deploy": "echo 'Deploy to GitHub Pages, Netlify, or your hosting provider'"
+  },
+  "keywords": [
+    "LMS",
+    "Education",
+    "Learning Management System",
+    "Multi-tenant",
+    "React",
+    "Tailwind CSS"
+  ],
+  "author": "Best Grades Educational Consulting",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/best-grades-lms"
+  },
+  "homepage": "https://yourusername.github.io/best-grades-lms"
+}

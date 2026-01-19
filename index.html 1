@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Best Grades — Demo</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Poppins learner-friendly font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.development.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+    ></script>
+
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Fuse.js for client-side fuzzy search -->
+    <script src="https://unpkg.com/fuse.js@6.6.2/dist/fuse.min.js"></script>
+
+    <style>
+      /* make the app take full screen */
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: #f3f4f6;
+        font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif;
+      }
+      img.logo-demo {
+        height: 80px;
+      }
+      img.Whisk-image {
+        width: 100%;
+        height: auto;
+        display: block;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Remove default body margin */
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      /* medium page-level tweaks to make the demo look nice */
+
+      /* Lesson font for readability */
+      .lesson-font {
+        font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif;
+      }
+
+      /* Toggleable global Poppins mode (applies across the app when .use-poppins is on body) */
+      .use-poppins,
+      .use-poppins * {
+        font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Liberation Sans', sans-serif;
+      }
+
+      /* Responsive media wrapper for embedded videos and H5P content */
+      .media-wrapper { width: 100%; max-width: 900px; margin: 0 auto; }
+      .media-wrapper .media-embed { position: relative; padding-top: 56.25%; }
+      .media-wrapper .media-embed iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      class="min-h-screen flex items-start justify-center p-4"
+    ></div>
+
+    <script type="text/babel">
+      /*************************************************************************
+       * Best Grades — Single-file demo (converted from your React module)
+       * - Icons: simple inline React SVGs
+       * - Firebase: mock fallback so the UI works out-of-the-box
+       * - NOTE: For production, replace the mock Firebase logic with real
+       * firebase SDK initialization (or use a bundler and keep your modular imports)
+       *************************************************************************/
+      const { useState, useEffect, useMemo, useRef } = React;
+
+      // --- Simple Icon Components (replacements for lucide-react icons) ---
+      const Icon = ({ children, className = "" }) => (
+        <svg
+          className={className}
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          {children}
+        </svg>
+      );
+
+      const Home = (props) => (
+        <Icon {...props}>
+          <path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+        </Icon>
+      );
+      const User = (props) => (
+        <Icon {...props}>
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </Icon>
+      );
+      const GraduationCap = (props) => (
+        <Icon {...props}>
+          <path d="M22 12l-10 5-10-5 10-5 10 5z" />
+          <path d="M6 12v7" />
+        </Icon>
+      );
+      const BookOpen = (props) => (
+        <Icon {...props}>
+          <path d="M2 7v11a1 1 0 0 0 1 1h7V6H3a1 1 0 0 0-1 1z" />
+          <path d="M22 7v11a1 1 0 0 1-1 1h-7V6h7a1 1 0 0 1 1 1z" />
+        </Icon>
+      );
+      const Layers = (props) => (
+        <Icon {...props}>
+          <path d="M12 2L2 7l10 5 10-5L12 2z" />
+          <path d="M2 17l10 5 10-5" />
+        </Icon>
+      );
+      const Target = (props) => (
+        <Icon {...props}>
+          <circle cx="12" cy="12" r="10" />
+          <circle cx="12" cy="12" r="6" />
+          <circle cx="12" cy="12" r="2" />
+        </Icon>
+      );
+      const CheckCircle = (props) => (
+        <Icon {...props}>
+          <circle cx="12" cy="12" r="10" />
+          <path d="M9 12l2 2 4-4" />
+        </Icon>
+      );
+      const Search = (props) => (
+        <Icon {...props}>
+          <circle cx="11" cy="11" r="6" />
+          <path d="M21 21l-4.35-4.35" />
+        </Icon>
+      );
+      const Trophy = (props) => (
+        <Icon {...props}>
+          <path d="M8 21h8" />
+          <path d="M12 17v4" />
+          <path d="M7 4h10v4a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V4z" />
+        </Icon>
+      );
+      const Loader2 = (props) => (
+        <svg {...props} viewBox="0 0 24 24" fill="none">
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeDasharray="31.4 31.4"
+          />
+        </svg>
+      );
+      const BarChart3 = (props) => (
+        <Icon {...props}>
+          <path d="M3 3v18" />
+          <path d="M8 9v12" />
+          <path d="M13 5v16" />
+          <path d="M18 13v8" />
+        </Icon>
+      );
+      const Edit3 = (props) => (
+        <Icon {...props}>
+          <path d="M3 21l3-1 11-11 1-3-3 1L4 20z" />
+          <path d="M14 7l3 3" />
+        </Icon>
+      );
+      const BookOpenIcon = BookOpen; // alias used elsewhere
+
+      // --- Logo URL (your uploaded logo reference); we display it if available ---
+      const LOGO_URL = "looo.png";
+
+      // ------------------------
+      // Mock Learning Content (kept from original)
+      // Loads saved content from localStorage if available
+      // ------------------------
+      let mockLearningContent = [
+        {
+          id: "c1",
+          name: "Basic 1",
+          subjects: [
+            {
+              id: "s1",
+              name: "Mathematics",
+              icon: "Calculator",
+              strands: [
+                {
+                  id: "st1",
+                  name: "Numbers & Numeration",
+                  subStrands: [
+                    {
+                      id: "sst1",
+                      name: "Place Value",
+                      lessons: [
+                        {
+                          id: "l1",
+                          title: "Introduction to Tens",
+                          type: "Text",
+                          content:
+                            "Understanding the value of digits based on their position.",
+                        },
+                        {
+                          id: "l2",
+                          title: "Quiz: Identify Place Value",
+                          type: "Quiz",
+                          content: "A short multiple choice quiz.",
+                        },
+                      ],
+                    },
+                    {
+                      id: "sst2",
+                      name: "Expanded Form",
+                      lessons: [
+                        {
+                          id: "l3",
+                          title: "Writing Numbers in Expanded Form",
+                          type: "Video",
+                          content:
+                            "A video explaining how to break down numbers.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "s2",
+              name: "English",
+              icon: "Feather",
+              strands: [
+                {
+                  id: "st2",
+                  name: "Grammar Basics",
+                  subStrands: [
+                    {
+                      id: "sst3",
+                      name: "Nouns",
+                      lessons: [
+                        {
+                          id: "l4",
+                          title: "What is a Noun?",
+                          type: "Text",
+                          sections: [
+                            {
+                              title: "Introduction",
+                              content:
+                                "**🌎 Nouns are everywhere!**\nA noun is a word that names a [color=#0077cc]person, place, animal, or thing[/color].",
+                            },
+                            {
+                              title: "Examples",
+                              content:
+                                "**Examples:** \nteacher, ![SIR JOSHUA](SIR JOSHUA.png)\nschool, ![SIR JOSHUA](SIR JOSHUA.png)\ndog, ![SIR JOSHUA](SIR JOSHUA.png)\nbook![SIR JOSHUA](SIR JOSHUA.png).\nLook around and spot three nouns near you.",
+                            },
+                            {
+                              title: "Common vs Proper",
+                              content:
+                                "**Common vs Proper**\nNouns can be common or proper.\n**Common nouns:** [color=#b45309]boy, city, car[/color].\n**Proper nouns:** [color=#0b5fff]John, Accra, Toyota[/color].\nTry writing one common noun and one proper noun.",
+                            },
+                            {
+                              title: "Watch",
+                              content: "https://www.youtube.com/watch?v=oeksdmgw3W4",
+                            },
+                            {
+                              title: "Try Interactive",
+                              content: "[h5p](https://h5p.org/h5p/embed/129)",
+                            },
+                          ],
+                        },
+                        
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c2",
+          name: "Basic 2",
+          subjects: [
+            {
+              id: "s3",
+              name: "Science",
+              strands: [
+                {
+                  id: "st3",
+                  name: "Life Cycles",
+                  subStrands: [
+                    {
+                      id: "sst4",
+                      name: "Animals",
+                      lessons: [
+                        {
+                          id: "l5",
+                          title: "Frog Life Cycle",
+                          type: "Text",
+                          content: "The four stages of a frog life cycle.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c3",
+          name: "Basic 3",
+          subjects: [
+            {
+              id: "s4",
+              name: "Social Studies",
+              strands: [
+                {
+                  id: "st4",
+                  name: "Local History",
+                  subStrands: [
+                    {
+                      id: "sst5",
+                      name: "My Town",
+                      lessons: [
+                        {
+                          id: "l6",
+                          title: "Key Figures",
+                          type: "Text",
+                          content:
+                            "Learning about important people in our town.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c11",
+          name: "Basic 4",
+          subjects: [
+            {
+              id: "s12",
+              name: "Integrated Science",
+              strands: [
+                {
+                  id: "st12",
+                  name: "Ecosystems",
+                  subStrands: [
+                    {
+                      id: "sst13",
+                      name: "Food Chains",
+                      lessons: [
+                        {
+                          id: "l14",
+                          title: "Producers and Consumers",
+                          type: "Text",
+                          content: "Understanding energy transfer.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c12",
+          name: "Basic 5",
+          subjects: [
+            {
+              id: "s13",
+              name: "R.M.E",
+              strands: [
+                {
+                  id: "st13",
+                  name: "Moral Values",
+                  subStrands: [
+                    {
+                      id: "sst14",
+                      name: "Honesty",
+                      lessons: [
+                        {
+                          id: "l15",
+                          title: "The Importance of Truth",
+                          type: "Text",
+                          content: "Exploring moral principles.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c13",
+          name: "Basic 6",
+          subjects: [
+            {
+              id: "s14",
+              name: "ICT",
+              strands: [
+                {
+                  id: "st14",
+                  name: "Internet Safety",
+                  subStrands: [
+                    {
+                      id: "sst15",
+                      name: "Phishing",
+                      lessons: [
+                        {
+                          id: "l16",
+                          title: "Identifying Scams",
+                          type: "Text",
+                          content: "How to stay safe online.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c4",
+          name: "JHS 1",
+          subjects: [
+            {
+              id: "s5",
+              name: "ICT",
+              strands: [
+                {
+                  id: "st5",
+                  name: "Introduction to Hardware",
+                  subStrands: [
+                    {
+                      id: "sst6",
+                      name: "Components",
+                      lessons: [
+                        {
+                          id: "l7",
+                          title: "Identifying CPU and RAM",
+                          type: "Text",
+                          content: "Hardware basics.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c5",
+          name: "JHS 2",
+          subjects: [
+            {
+              id: "s6",
+              name: "French",
+              strands: [
+                {
+                  id: "st6",
+                  name: "Greetings",
+                  subStrands: [
+                    {
+                      id: "sst7",
+                      name: "Formal vs Informal",
+                      lessons: [
+                        {
+                          id: "l8",
+                          title: "Bonjour et Salut",
+                          type: "Text",
+                          content: "Basic French greetings.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c6",
+          name: "JHS 3",
+          subjects: [
+            {
+              id: "s7",
+              name: "Integrated Science",
+              strands: [
+                {
+                  id: "st7",
+                  name: "Chemistry",
+                  subStrands: [
+                    {
+                      id: "sst8",
+                      name: "Acids and Bases",
+                      lessons: [
+                        {
+                          id: "l9",
+                          title: "The pH Scale",
+                          type: "Text",
+                          content: "Measuring acidity.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c7",
+          name: "SHS 1",
+          subjects: [
+            {
+              id: "s8",
+              name: "Elective Math",
+              strands: [
+                {
+                  id: "st8",
+                  name: "Calculus Intro",
+                  subStrands: [
+                    {
+                      id: "sst9",
+                      name: "Limits",
+                      lessons: [
+                        {
+                          id: "l10",
+                          title: "Concept of Limits",
+                          type: "Text",
+                          content: "Introduction to derivatives.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c8",
+          name: "SHS 2",
+          subjects: [
+            {
+              id: "s9",
+              name: "Physics",
+              strands: [
+                {
+                  id: "st9",
+                  name: "Mechanics",
+                  subStrands: [
+                    {
+                      id: "sst10",
+                      name: "Kinematics",
+                      lessons: [
+                        {
+                          id: "l11",
+                          title: "Motion Equations",
+                          type: "Text",
+                          content: "Understanding v = u + at.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c9",
+          name: "SHS 3",
+          subjects: [
+            {
+              id: "s10",
+              name: "Economics",
+              strands: [
+                {
+                  id: "st10",
+                  name: "Microeconomics",
+                  subStrands: [
+                    {
+                      id: "sst11",
+                      name: "Supply and Demand",
+                      lessons: [
+                        {
+                          id: "l12",
+                          title: "Shifts in Supply Curve",
+                          type: "Text",
+                          content: "Factors affecting supply.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "c10",
+          name: "University",
+          subjects: [
+            {
+              id: "s11",
+              name: "Data Structures",
+              strands: [
+                {
+                  id: "st11",
+                  name: "Advanced Algorithms",
+                  subStrands: [
+                    {
+                      id: "sst12",
+                      name: "Graph Theory",
+                      lessons: [
+                        {
+                          id: "l13",
+                          title: "Dijkstra’s Algorithm",
+                          type: "Text",
+                          content: "Finding the shortest path.",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      // If a teacher previously edited content, load saved override from localStorage
+      try {
+        const rawSaved = localStorage.getItem('bg_mock_learning_content');
+        if (rawSaved) {
+          const parsed = JSON.parse(rawSaved);
+          if (Array.isArray(parsed)) {
+            mockLearningContent = parsed;
+          }
+        }
+      } catch (e) { /* ignore malformed saved content */ }
+
+      // ------------------------
+      // Multi-tenant scaffold (tenants, tenant users/members)
+      // ------------------------
+      let mockTenants = [];
+      try {
+        const raw = localStorage.getItem('bg_tenants');
+        if (raw) mockTenants = JSON.parse(raw);
+      } catch (e) { mockTenants = []; }
+
+      const saveTenants = (t) => {
+        try { localStorage.setItem('bg_tenants', JSON.stringify(t)); mockTenants = t; } catch (e) { console.warn('Failed to save tenants', e); }
+      };
+
+      // Tenant memberships: array of { id, tenantId, userId, role }
+      let tenantMembers = [];
+      try {
+        const raw = localStorage.getItem('bg_tenant_members');
+        if (raw) tenantMembers = JSON.parse(raw);
+      } catch (e) { tenantMembers = []; }
+
+      const saveTenantMembers = (m) => {
+        try { localStorage.setItem('bg_tenant_members', JSON.stringify(m)); tenantMembers = m; } catch (e) { console.warn('Failed to save tenant members', e); }
+      };
+
+      // ------------------------
+      // Simple mock Firebase-like hook (so UI works without Firebase)
+      // ------------------------
+      const useFirebaseApp = () => {
+        const [db, setDb] = useState(null);
+        const [auth, setAuth] = useState(null);
+        const [userId, setUserId] = useState(null);
+        const [isAuthReady, setIsAuthReady] = useState(false);
+
+        useEffect(() => {
+          // If someone injected a real firebase config into window.__firebase_config,
+          // you could initialize Firebase here. For this demo we use a simple mock.
+          const providedConfig = window.__firebase_config
+            ? window.__firebase_config
+            : {};
+          const providedToken = window.__initial_auth_token
+            ? window.__initial_auth_token
+            : null;
+
+          // Mock delay to simulate auth lifecycle
+          setTimeout(() => {
+            // For demo use a simple guest user
+            setUserId("guest-uid-demo");
+            setIsAuthReady(true);
+          }, 400);
+
+          return () => {};
+        }, []);
+
+        return { db, auth, userId, isAuthReady };
+      };
+
+      // ------------------------
+      // useUserProfile (mocked to use localStorage for demo)
+      // ------------------------
+      const useUserProfile = (db, userId, isAuthReady) => {
+        const [profile, setProfile] = useState({
+          name: "Guest User",
+          role: "student",
+          currentClassId: "c1",
+          total_points: [],
+        });
+
+        useEffect(() => {
+          if (!isAuthReady || !userId) return;
+          const key = "bg_demo_profile_" + userId;
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              // support tenant-aware profile structure: { name, role, currentClassId, total_points, memberships: [{tenantId, role}] }
+              setProfile(parsed);
+              return;
+            } catch (e) {}
+          }
+          const defaultProfile = {
+            name: "New Student",
+            role: "student",
+            currentClassId: "c1",
+            total_points: [],
+          };
+          localStorage.setItem(key, JSON.stringify(defaultProfile));
+          setProfile(defaultProfile);
+        }, [db, userId, isAuthReady]);
+
+        return profile;
+      };
+
+      // ------------------------
+      // useProgress (localStorage-based demo)
+      // ------------------------
+      const useProgress = (db, userId, isAuthReady) => {
+        const [progress, setProgress] = useState([]);
+
+        useEffect(() => {
+          if (!isAuthReady || !userId) return;
+          const key = "bg_demo_progress_" + userId;
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            try {
+              setProgress(JSON.parse(raw));
+              return;
+            } catch (e) {}
+          }
+          localStorage.setItem(key, JSON.stringify([]));
+          setProgress([]);
+        }, [db, userId, isAuthReady]);
+
+        const markLessonComplete = async (lessonId) => {
+          if (!userId) return;
+          const key = "bg_demo_progress_" + userId;
+          const curr = JSON.parse(localStorage.getItem(key) || "[]");
+          if (!curr.includes(lessonId)) {
+            const updated = [...curr, lessonId];
+            localStorage.setItem(key, JSON.stringify(updated));
+            setProgress(updated);
+
+            // also update profile points
+            const pKey = "bg_demo_profile_" + userId;
+            const profileRaw = JSON.parse(localStorage.getItem(pKey) || "{}");
+            profileRaw.total_points = profileRaw.total_points || [];
+            profileRaw.total_points.push({
+              lessonId,
+              points: 5,
+              date: new Date().toISOString(),
+            });
+            localStorage.setItem(pKey, JSON.stringify(profileRaw));
+          }
+        };
+
+        return { progress, markLessonComplete };
+      };
+
+      // ------------------------
+      // Reusable UI components (Card, LessonCard, IconButton, TopBar, BottomNav)
+      // ------------------------
+      const Card = ({
+        title,
+        subTitle,
+        onClick,
+        icon: IconComp,
+        colorClass = "bg-indigo-500",
+        progress = 0,
+      }) => (
+        <button
+          onClick={onClick}
+          className={`relative flex flex-col items-center justify-center p-4 m-2 rounded-xl shadow-lg transition duration-200 transform hover:scale-[1.02] active:scale-[0.98] w-full min-h-[140px] text-left text-white overflow-hidden ${colorClass}`}
+          style={{ cursor: onClick ? "pointer" : "default" }}
+        >
+          {IconComp && <IconComp className="w-8 h-8 mb-2 opacity-80" />}
+          <h2 className="text-xl font-bold">{title}</h2>
+          {subTitle && <p className="text-sm opacity-90 mt-1">{subTitle}</p>}
+          {progress > 0 && (
+            <div className="absolute bottom-0 left-0 h-1 bg-white bg-opacity-30 w-full">
+              <div
+                className="h-full bg-yellow-300"
+                style={{ width: `${progress}%` }}
+              ></div>
+            </div>
+          )}
+        </button>
+      );
+
+      const LessonCard = ({ lesson, isCompleted, onClick }) => (
+        <div
+          onClick={onClick}
+          className="flex items-center p-3 m-2 bg-white border border-gray-200 rounded-lg shadow-sm transition duration-150 hover:bg-gray-50 active:scale-[0.99]"
+          style={{ cursor: "pointer" }}
+        >
+          {isCompleted ? (
+            <CheckCircle className="w-6 h-6 text-green-500 mr-3 flex-shrink-0" />
+          ) : (
+            <BookOpen className="w-6 h-6 text-green-500 mr-3 flex-shrink-0" />
+          )}
+          <div className="flex-grow">
+            <p className="text-sm font-medium text-gray-800">{lesson.title}</p>
+            <span className="text-xs text-green-400 font-semibold">
+              {lesson.type}
+            </span>
+          </div>
+          {!isCompleted && <span className="text-xs text-gray-500">Start</span>}
+        </div>
+      );
+
+      const IconButton = ({
+        icon: IconComp,
+        label,
+        onClick,
+        className = "",
+      }) => (
+        <button
+          onClick={onClick}
+          className={`flex flex-col items-center p-2 rounded-lg text-sm text-gray-700 hover:bg-gray-100 transition duration-150 ${className}`}
+        >
+          <IconComp className="w-6 h-6 mb-1 text-green-600" />
+          {label}
+        </button>
+      );
+
+      const TopBar = ({ title, goBack }) => {
+        const isBrandedPage = [
+          "Select Your Class Level",
+          "My Profile",
+          "More Resources",
+          "My Progress",
+          "Admin Dashboard",
+        ].includes(title);
+
+        // Poppins toggle (global). Persist preference in localStorage under 'bg_use_poppins'
+        const [usePoppins, setUsePoppins] = useState(() => {
+          try {
+            return localStorage.getItem('bg_use_poppins') === '1';
+          } catch (e) {
+            return true; // default to true for readability
+          }
+        });
+
+        useEffect(() => {
+          try {
+            if (usePoppins) document.body.classList.add('use-poppins');
+            else document.body.classList.remove('use-poppins');
+            localStorage.setItem('bg_use_poppins', usePoppins ? '1' : '0');
+          } catch (e) {}
+        }, [usePoppins]);
+
+        return (
+          <header className="sticky top-0 z-10 bg-green-600 p-4 shadow-xl flex items-center text-white">
+            {goBack && (
+              <button
+                onClick={goBack}
+                className="text-white mr-4 p-2 rounded-full hover:bg-green-700 transition"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M10 19l-7-7m0 0l7-7m-7 7h18"
+                  ></path>
+                </svg>
+              </button>
+            )}
+
+            {isBrandedPage ? (
+              <img
+                src={LOGO_URL}
+                alt="Best Grades Logo"
+                className="h-8 w-auto object-contain logo-demo"
+              />
+            ) : (
+              <h1 className="text-xl font-bold text-white truncate">{title}</h1>
+            )}
+
+            <div className="flex-grow"></div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setUsePoppins((v) => !v)}
+                title={usePoppins ? "Disable learner font" : "Enable learner font"}
+                className="p-2 rounded-full hover:bg-green-700 text-white"
+                aria-pressed={usePoppins}
+              >
+                <span className="sr-only">Toggle learner font</span>
+                <span className="font-semibold">Aa</span>
+              </button>
+
+              <button className="p-2 rounded-full hover:bg-green-700" onClick={() => {
+                // Open global search modal anywhere in the app
+                try { window.dispatchEvent(new CustomEvent('OpenGlobalSearch')); } catch (e) {}
+              }}>
+                <Search className="w-5 h-5 text-white" />
+              </button>
+            </div>
+          </header>
+        );
+      };
+
+      const BottomNav = ({ currentPage, setPage }) => (
+        <nav className="fixed bottom-0 left-0 right-0 bg-gray-200 border-t border-gray-200 shadow-xl z-20 flex justify-around items-center h-16">
+          <IconButton
+            icon={GraduationCap}
+            label="Classes"
+            onClick={() => setPage({ name: "classes" })}
+            className={currentPage === "classes" ? "text-green-600" : ""}
+          />
+          <IconButton
+            icon={BarChart3}
+            label="Progress"
+            onClick={() => setPage({ name: "progress" })}
+            className={currentPage === "progress" ? "text-green-600" : ""}
+          />
+          <IconButton
+            icon={Trophy}
+            label="More"
+            onClick={() => setPage({ name: "more" })}
+            className={currentPage === "more" ? "text-green-600" : ""}
+          />
+          <IconButton
+            icon={User}
+            label="Profile"
+            onClick={() => setPage({ name: "profile" })}
+            className={currentPage === "profile" ? "text-green-600" : ""}
+          />
+        </nav>
+      );
+
+      // Global Search Modal component (used by App)
+      const GlobalSearchModal = ({ open, onClose, query, setQuery, results, onSelect, recent, onRunSearch, onClearRecent }) => {
+        const [localQ, setLocalQ] = React.useState(query || '');
+        const [focused, setFocused] = React.useState(-1);
+
+        // keep localQ synced when modal opens/closes
+        useEffect(() => { setLocalQ(query || ''); setFocused(-1); }, [open]);
+
+        // debounce localQ -> onRunSearch
+        useEffect(() => {
+          const t = setTimeout(() => { if ((localQ||'').trim().length > 0) onRunSearch(localQ); else onRunSearch(''); }, 300);
+          return () => clearTimeout(t);
+        }, [localQ]);
+
+        useEffect(() => { setFocused(-1); }, [results]);
+
+        if (!open) return null;
+        return (
+          <div className="fixed inset-0 z-50 flex items-start justify-center p-6 bg-black/40">
+            <div className="w-full max-w-3xl bg-white rounded-lg shadow-xl p-4">
+              <div className="flex items-center gap-2">
+                <input id="global-search-input" autoFocus value={localQ} onChange={(e)=>{ setLocalQ(e.target.value); setQuery(e.target.value); }} onKeyDown={(e)=>{
+                    if (e.key === 'Escape') { onClose(); }
+                    else if (e.key === 'ArrowDown') { e.preventDefault(); setFocused(f => Math.min((results.length || 1) - 1, Math.max(0, f + 1))); }
+                    else if (e.key === 'ArrowUp') { e.preventDefault(); setFocused(f => Math.max(0, f - 1)); }
+                    else if (e.key === 'Enter') { if (focused >= 0 && results[focused]) onSelect(results[focused]); else onRunSearch(localQ); }
+                  }} className="flex-grow p-3 border rounded" placeholder="Search everything..." />
+                <button onClick={() => onRunSearch(localQ)} className="px-4 py-2 bg-green-600 text-white rounded">Search</button>
+                <button onClick={onClose} className="ml-2 px-3 py-2 bg-gray-100 rounded">Close</button>
+              </div>
+              <div className="mt-3 flex gap-4">
+                <div className="flex-1">
+                  <div className="text-sm text-gray-600 mb-2">Results</div>
+                  <div className="max-h-64 overflow-auto">
+                    {results.length === 0 && <div className="text-sm text-gray-500">No results yet.</div>}
+                    <ul className="space-y-1">
+                      {results.map((r, i) => (
+                        <li key={`g-${i}`}>
+                          <button onMouseEnter={() => setFocused(i)} onClick={() => onSelect(r)} className={`w-full text-left p-2 rounded ${focused === i ? 'bg-gray-100' : 'hover:bg-gray-50'}`}>
+                            <div className="text-sm font-medium text-gray-800">{highlightText(r.title || r.type, (r.matchText || localQ))}</div>
+                            <div className="text-xs text-gray-500">{r.type}{r.snippet ? React.createElement('span', {}, ' — ', ...highlightText(r.snippet, (r.matchText || localQ))) : ''}</div>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+                <div className="w-44">
+                  <div className="text-sm text-gray-600 mb-2">Recent</div>
+                  <div className="bg-gray-50 p-2 rounded max-h-64 overflow-auto">
+                    {recent.length === 0 && <div className="text-xs text-gray-500">No recent searches</div>}
+                    {recent.map((q, i) => (
+                      <button key={`r-${i}`} onClick={() => { setLocalQ(q); setQuery(q); onRunSearch(q); }} className="block w-full text-left text-sm p-1 hover:bg-gray-100 rounded">{q}</button>
+                    ))}
+                    {recent.length > 0 && <button onClick={onClearRecent} className="mt-2 text-xs text-red-600">Clear recent</button>}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      const LoadingScreen = () => (
+        <div className="flex flex-col items-center justify-center h-screen bg-gray-50 text-green-600">
+          <Loader2 className="w-10 h-10 animate-spin" />
+          <p className="mt-4 text-lg font-medium">Loading Best Grades...</p>
+        </div>
+      );
+
+      // ContentHierarchyPage
+      const ContentHierarchyPage = ({
+        title,
+        items,
+        itemType,
+        navigateTo,
+        progress,
+        currentPath,
+        goBack,
+        searchBar = null,
+      }) => {
+        const totalItems = items.length;
+        const completedItems = items.filter((item) =>
+          progress.includes(item.id)
+        ).length;
+        const completionPercentage =
+          totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
+
+        const IconMap = {
+          subject: BookOpen,
+          strand: Layers,
+          "sub-strand": Target,
+          class: GraduationCap,
+        };
+        const IconComp = IconMap[itemType] || GraduationCap;
+
+       return (
+          <div className="pb-20">
+            <TopBar title={title} goBack={goBack} />
+
+            {/* 👇 CORRECTLY POSITIONED IMAGE TAG 👇 */}
+            <img
+              className="Whisk-image"
+              src="Whisk_08184289d2e13448d36490252caf4a73dr.jpeg"
+              alt="Background Image"
+            />
+            {/* 👆 END OF IMAGE TAG 👆 */}
+
+            <div className="p-4 bg-white border-b border-gray-100 shadow-sm mb-4">
+              <p className="text-sm text-gray-500">{currentPath}</p>
+              <div className="flex items-center justify-between mt-2 gap-4">
+                <div className="flex-shrink-0">
+                  <h2 className="text-lg font-semibold text-gray-800 capitalize">
+                    {itemType}s: {items.length} total
+                  </h2>
+                </div>
+
+                <div className="flex-1 flex justify-center">
+                  {searchBar}
+                </div>
+
+                <div className="flex-shrink-0">
+                  <span className="text-sm font-bold text-green-600">
+                    {completionPercentage}% Complete
+                  </span>
+                </div>
+              </div>
+              <div className="h-2 bg-gray-200 rounded-full mt-2">
+                <div
+                  className="h-full bg-green-500 rounded-full"
+                  style={{ width: `${completionPercentage}%` }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="p-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {items.map((item) => (
+                <Card
+                  key={item.id}
+                  title={item.name || item.title}
+                  subTitle={
+                    itemType === "subject"
+                      ? `${item.strands?.length || 0} Strands`
+                      : itemType === "class"
+                      ? "Select to view subjects"
+                      : ""
+                  }
+                  onClick={() => navigateTo(item)}
+                  icon={IconComp}
+                  colorClass={
+                    itemType === "subject"
+                      ? "bg-teal-700"
+                      : itemType === "class"
+                      ? "bg-blue-900"
+                      : "bg-green-600"
+                  }
+                  progress={0}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      // LessonDetail — supports multi-section lessons with Next/Back navigation
+      // Simple inline formatting parser: **bold**, *italic*, [color=name]text[/color]
+      const formatInline = (text, keyPrefix = "", highlightQ = null) => {
+        if (text == null) return null;
+        const nodes = [];
+        let key = 0;
+
+        // Helper to process italic inside plain segments
+        const processItalic = (s) => {
+          const parts = s.split("*");
+          const out = [];
+          for (let i = 0; i < parts.length; i++) {
+            const part = parts[i];
+            if (i % 2 === 1) {
+              out.push(React.createElement('em', { key: key++ }, part));
+            } else {
+              if (part) out.push(...highlightText(part, highlightQ));
+            }
+          }
+          return out;
+        };
+
+        // Helper to process bold and then italic
+        const processBold = (s) => {
+          const parts = s.split("**");
+          const out = [];
+          for (let i = 0; i < parts.length; i++) {
+            const part = parts[i];
+            if (i % 2 === 1) {
+              out.push(React.createElement('strong', { key: key++ }, processItalic(part)));
+            } else {
+              out.push(...processItalic(part));
+            }
+          }
+          return out;
+        };
+
+        const colorRe = /\[color=(#[0-9a-fA-F]{3,6}|[a-zA-Z]+)\](.*?)\[\/color\]/gs;
+        let lastIndex = 0;
+        let m;
+        while ((m = colorRe.exec(text)) !== null) {
+          const before = text.slice(lastIndex, m.index);
+          if (before) nodes.push(...processBold(before));
+          const color = m[1];
+          const inner = m[2];
+          nodes.push(
+            React.createElement(
+              'span',
+              { key: key++, style: { color } },
+              ...processBold(inner)
+            )
+          );
+          lastIndex = colorRe.lastIndex;
+        }
+        const rest = text.slice(lastIndex);
+        if (rest) nodes.push(...processBold(rest));
+        return nodes;
+      };
+
+      // Highlight a query inside text, returning an array of nodes (strings and <mark> elements)
+      const highlightText = (text, q) => {
+        if (!q) return [text];
+        try {
+          const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const re = new RegExp(`(${esc})`, 'i');
+          const parts = text.split(re);
+          const ql = q.toLowerCase();
+          return parts.map((p, i) => (p && p.toLowerCase() === ql ? React.createElement('mark', { key: `m-${i}`, className: 'bg-yellow-200' }, p) : p));
+        } catch (e) {
+          return [text];
+        }
+      };
+
+      const LessonDetail = ({ lesson, goBack, markLessonComplete, isCompleted, displayProfile }) => {
+        const [sectionIdx, setSectionIdx] = useState(0);
+        const [highlightInfo, setHighlightInfo] = useState(null);
+        // Text size for accessibility (in pixels). Persisted in localStorage so learners keep preference.
+        const [textSize, setTextSize] = useState(() => {
+          try {
+            const raw = localStorage.getItem('bg_text_size');
+            const v = parseInt(raw, 10);
+            return isNaN(v) ? 16 : v;
+          } catch (e) {
+            return 16;
+          }
+        });
+
+        const clamp = (n) => Math.max(12, Math.min(32, n));
+        const saveSize = (n) => {
+          const v = clamp(n);
+          setTextSize(v);
+          try { localStorage.setItem('bg_text_size', String(v)); } catch (e) {}
+        };
+        const increaseText = () => saveSize(textSize + 2);
+        const decreaseText = () => saveSize(textSize - 2);
+        const resetText = () => saveSize(16);
+
+        // Normalize sections: prefer lesson.sections (array of {title, content}),
+        // fallback to single section using lesson.content.
+        const sections = (lesson.sections && lesson.sections.length)
+          ? lesson.sections
+          : [{ title: null, content: lesson.content || "" }];
+
+        useEffect(() => {
+          try {
+            const raw = localStorage.getItem('bg_search_highlight');
+            if (!raw) return;
+            const obj = JSON.parse(raw);
+            if (obj && obj.lessonId && obj.lessonId === lesson.id) {
+              setHighlightInfo(obj);
+              if (typeof obj.sectionIdx === 'number') setSectionIdx(obj.sectionIdx);
+              // remove after using
+              setTimeout(() => { try { localStorage.removeItem('bg_search_highlight'); } catch (e) {} }, 500);
+            }
+          } catch (e) {}
+        }, [lesson.id]);
+
+        const current = sections[sectionIdx] || { title: null, content: "" };
+        // Editing state for WYSIWYG lesson editor
+        const [isEditing, setIsEditing] = useState(false);
+        const [editHtml, setEditHtml] = useState("");
+        const editRef = useRef(null);
+
+        const stripColorTags = (s) => {
+          if (!s) return s;
+          return s.replace(/\[color=.*?\](.*?)\[\/color\]/gs, '$1');
+        };
+
+        const mdToHtml = (s) => {
+          if (!s) return '';
+          let out = s;
+          out = stripColorTags(out);
+          // simple bold **text**
+          out = out.replace(/\*\*(.*?)\*\*/gs, '<strong>$1</strong>');
+          // simple italic *text*
+          out = out.replace(/\*(.*?)\*/gs, '<em>$1</em>');
+          // markdown images ![alt](src)
+          out = out.replace(/!\[(.*?)\]\((.*?)\)/g, '<img alt="$1" src="$2" style="max-width:100%;height:auto;" />');
+          // line breaks
+          out = out.split('\n').map(p => '<p>' + p + '</p>').join('');
+          return out;
+        };
+
+        const startEditing = () => {
+          setEditHtml(mdToHtml(String(current.content || '')));
+          setIsEditing(true);
+          setTimeout(() => {
+            try { if (editRef.current) editRef.current.focus(); } catch (e) {}
+          }, 120);
+        };
+
+        const cancelEditing = () => { setIsEditing(false); setEditHtml(''); };
+
+        const saveEditing = () => {
+          try {
+            const html = editRef.current ? editRef.current.innerHTML : editHtml;
+            // update the lesson in the global mockLearningContent structure and persist
+            try {
+              // find the lesson object inside mockLearningContent and update the section content
+              for (const cls of mockLearningContent) {
+                for (const subj of cls.subjects || []) {
+                  for (const st of subj.strands || []) {
+                    for (const sst of st.subStrands || []) {
+                      for (const lessonObj of sst.lessons || []) {
+                        if (lessonObj.id === lesson.id) {
+                          const secs = lessonObj.sections || (lessonObj.content ? [{ title: null, content: lessonObj.content }] : []);
+                          if (secs[sectionIdx]) secs[sectionIdx].content = html;
+                          // ensure sections assigned back
+                          lessonObj.sections = secs;
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+              // persist entire dataset
+              localStorage.setItem('bg_mock_learning_content', JSON.stringify(mockLearningContent));
+            } catch (e) { console.warn('Failed to persist lesson edit', e); }
+            setIsEditing(false);
+            setEditHtml('');
+          } catch (e) { console.warn(e); }
+        };
+
+        const exec = (cmd, value = null) => {
+          try { document.execCommand(cmd, false, value); } catch (e) { console.warn(e); }
+        };
+
+        const insertImagePrompt = () => {
+          const url = window.prompt('Image URL or relative path (e.g., SIR JOSHUA.png)');
+          if (url) {
+            exec('insertHTML', `<img src="${url}" style="max-width:100%;height:auto;" />`);
+          }
+        };
+
+        const insertTablePrompt = () => {
+          const rows = parseInt(window.prompt('Rows', '2'), 10) || 2;
+          const cols = parseInt(window.prompt('Cols', '2'), 10) || 2;
+          let html = '<table style="width:100%;border-collapse:collapse;">';
+          for (let r = 0; r < rows; r++) {
+            html += '<tr>';
+            for (let c = 0; c < cols; c++) html += '<td style="border:1px solid #ccc;padding:8px">&nbsp;</td>';
+            html += '</tr>';
+          }
+          html += '</table>';
+          exec('insertHTML', html);
+        };
+        const isLast = sectionIdx === sections.length - 1;
+        const isFirst = sectionIdx === 0;
+        const isQuiz = lesson.type === "Quiz";
+        const [lightboxSrc, setLightboxSrc] = useState(null);
+
+        const resolveSrc = (src) => {
+          if (!src) return src;
+          // asset:ID scheme -> look up in localStorage
+          if (src.startsWith('asset:')) {
+            const id = src.replace('asset:', '');
+            try {
+              const map = JSON.parse(localStorage.getItem('bg_assets') || '{}');
+              return map[id] ? map[id].src : src;
+            } catch (e) {
+              return src;
+            }
+          }
+          return src;
+        };
+
+        // Return an embeddable player URL for known hosts (YouTube, Vimeo).
+        const resolveVideoEmbed = (raw) => {
+          if (!raw) return null;
+          try {
+            const url = raw.trim();
+            // YouTube watch or short URL
+            const yMatch = url.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+            if (yMatch) return `https://www.youtube.com/embed/${yMatch[1]}?rel=0`;
+            // YouTube share URLs with /embed/ already
+            const embedMatch = url.match(/youtube\.com\/embed\/([A-Za-z0-9_-]{11})/i);
+            if (embedMatch) return `https://www.youtube.com/embed/${embedMatch[1]}?rel=0`;
+            // Vimeo
+            const vMatch = url.match(/(?:https?:\/\/)?(?:www\.)?vimeo\.com\/(\d+)/i);
+            if (vMatch) return `https://player.vimeo.com/video/${vMatch[1]}`;
+            // If already an iframe src or other known player URL, return as-is
+            if (/^(https?:)?\/\//.test(url)) return url;
+          } catch (e) {}
+          return null;
+        };
+
+        const handleNext = () => {
+          if (!isLast) {
+            setSectionIdx((s) => s + 1);
+            window.scrollTo(0, 0);
+            return;
+          }
+          // on last section, finish the lesson
+          if (markLessonComplete) markLessonComplete(lesson.id);
+          setTimeout(() => {
+            if (goBack) goBack();
+          }, 300);
+        };
+
+        const handleBack = () => {
+          if (!isFirst) {
+            setSectionIdx((s) => Math.max(0, s - 1));
+            window.scrollTo(0, 0);
+            return;
+          }
+          if (goBack) goBack();
+        };
+
+        return (
+          <div className="h-full pb-20">
+            <TopBar title={lesson.title} goBack={goBack} />
+            <div className="p-6">
+              <span className={`inline-block px-3 py-1 text-xs font-semibold rounded-full mb-3 ${isQuiz ? "bg-red-100 text-red-600" : "bg-green-100 text-green-600"}`}>
+                {lesson.type}
+              </span>
+
+              <h2 className="text-2xl font-extrabold text-gray-900 mb-2">{lesson.title}</h2>
+              {current.title && <h3 className="text-lg text-gray-700 mb-3">{current.title}</h3>}
+
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <button onClick={decreaseText} aria-label="Decrease text size" className="px-2 py-1 bg-white border rounded">A-</button>
+                    <button onClick={resetText} aria-label="Reset text size" className="px-2 py-1 bg-white border rounded">A</button>
+                    <button onClick={increaseText} aria-label="Increase text size" className="px-2 py-1 bg-white border rounded">A+</button>
+                  </div>
+                  <div className="text-sm text-gray-600">Text size: {textSize}px</div>
+                </div>
+
+                <div className="bg-gray-50 p-4 rounded-lg text-gray-700 leading-relaxed min-h-[160px] shadow-inner lesson-font" style={{ fontSize: `${textSize}px` }}>
+                  <div className="mb-3 flex items-center gap-2">
+                    {/* Show Edit only to users previewing as teacher */}
+                    {!isEditing && displayProfile && displayProfile.role === 'teacher' && (
+                      <button onClick={startEditing} className="px-3 py-1 bg-white border rounded">Edit</button>
+                    )}
+                    {isEditing && (
+                      <>
+                        <button onClick={saveEditing} className="px-3 py-1 bg-green-600 text-white rounded">Save</button>
+                        <button onClick={cancelEditing} className="px-3 py-1 bg-white border rounded">Cancel</button>
+                        <div className="ml-2 border-l pl-2 flex items-center gap-1">
+                          <button onClick={() => exec('bold')} className="px-2 py-1 bg-white border rounded">B</button>
+                          <button onClick={() => exec('italic')} className="px-2 py-1 bg-white border rounded">I</button>
+                          <button onClick={insertImagePrompt} className="px-2 py-1 bg-white border rounded">Image</button>
+                          <button onClick={insertTablePrompt} className="px-2 py-1 bg-white border rounded">Table</button>
+                          <button onClick={() => exec('justifyLeft')} className="px-2 py-1 bg-white border rounded">Left</button>
+                          <button onClick={() => exec('justifyCenter')} className="px-2 py-1 bg-white border rounded">Center</button>
+                          <button onClick={() => exec('justifyRight')} className="px-2 py-1 bg-white border rounded">Right</button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+
+                  {isEditing ? (
+                    <div
+                      ref={editRef}
+                      contentEditable
+                      suppressContentEditableWarning
+                      onInput={(e) => setEditHtml(e.currentTarget.innerHTML)}
+                      className="prose max-w-full"
+                      style={{ minHeight: '200px', outline: 'none' }}
+                      dangerouslySetInnerHTML={{ __html: editHtml }}
+                    />
+                  ) : (
+                    // If content looks like HTML (contains tags) render as HTML, otherwise use previous line-based renderer
+                    (function(){
+                      const txt = String(current.content || '');
+                      const looksLikeHtml = /<\/?[a-z][\s\S]*>/i.test(txt);
+                      if (looksLikeHtml) {
+                        return <div dangerouslySetInnerHTML={{ __html: txt }} />;
+                      }
+                      return String(current.content || "").split('\n').map((line, idx) => {
+                        const imgRe = /!\[(.*?)\]\((.*?)\)/g;
+                        const matches = [];
+                        let m;
+                        while ((m = imgRe.exec(line)) !== null) matches.push(m);
+
+                        // H5P embed detection: support raw iframe embeds, a simple `h5p: URL` prefix, or markdown `[h5p](url)`
+                        const h5pMd = line.trim().match(/^\[h5p\]\((.*?)\)$/i);
+                        const h5pPref = line.trim().match(/^h5p:\s*(\S+)$/i);
+                        const possibleVideo = resolveVideoEmbed(line.trim());
+
+                        // Raw iframe that contains h5p player (render as-is)
+                        if (line.trim().startsWith('<iframe') && /h5p/i.test(line)) {
+                          return (
+                            <div key={`h5p-${sectionIdx}-${idx}`} className="my-4 flex justify-center">
+                              <div style={{ width: '100%', maxWidth: '900px' }} dangerouslySetInnerHTML={{ __html: line.trim() }} />
+                            </div>
+                          );
+                        }
+
+                        // [h5p](url) markdown or h5p: url prefix -> render responsive iframe
+                        const h5pUrl = (h5pMd && h5pMd[1]) || (h5pPref && h5pPref[1]) || null;
+                        if (h5pUrl) {
+                          const src = h5pUrl.trim();
+                          return (
+                            <div key={`h5p-${sectionIdx}-${idx}`} className="my-4 flex justify-center">
+                              <div style={{ width: '100%', maxWidth: '900px' }}>
+                                <div style={{ position: 'relative', paddingTop: '56.25%' }}>
+                                  <iframe src={src} title={`h5p-${sectionIdx}-${idx}`} frameBorder="0" allow="fullscreen; picture-in-picture" allowFullScreen style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
+                        if (possibleVideo && /^https?:\/\//.test(line.trim())) {
+                          // render responsive iframe
+                          const embedUrl = resolveVideoEmbed(line.trim());
+                          if (embedUrl) {
+                            return (
+                              <div key={`video-${sectionIdx}-${idx}`} className="my-4 flex justify-center">
+                                <div style={{ width: '100%', maxWidth: '720px' }}>
+                                  <div style={{ position: 'relative', paddingTop: '56.25%' }}>
+                                    <iframe src={embedUrl} title={`video-${sectionIdx}-${idx}`} frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          }
+                        }
+
+                        // If the line is exactly a single image (only image, no other text)
+                        if (matches.length === 1 && line.trim() === matches[0][0].trim()) {
+                          const alt = matches[0][1] || '';
+                          const rawSrc = matches[0][2] || '';
+                          const src = resolveSrc(rawSrc);
+                          return (
+                            <div key={`img-${sectionIdx}-${idx}`} className="my-4 flex justify-center">
+                              <img
+                                src={src}
+                                alt={alt}
+                                loading="lazy"
+                                className="max-w-full h-auto rounded-lg shadow-md cursor-zoom-in"
+                                onClick={() => setLightboxSrc(src)}
+                              />
+                            </div>
+                          );
+                        }
+
+                        // Otherwise render inline content with images embedded
+                        if (matches.length > 0) {
+                          const parts = [];
+                          let cursor = 0;
+                          imgRe.lastIndex = 0;
+                          let keyCounter = 0;
+                          while ((m = imgRe.exec(line)) !== null) {
+                            const before = line.slice(cursor, m.index);
+                              if (before) parts.push(...formatInline(before, `s${sectionIdx}-`, (highlightInfo && highlightInfo.sectionIdx === sectionIdx) ? highlightInfo.query : null));
+                            const alt = m[1] || '';
+                            const rawSrc = m[2] || '';
+                            const src = resolveSrc(rawSrc);
+                            parts.push(
+                              <img
+                                key={`inline-img-${sectionIdx}-${idx}-${keyCounter++}`}
+                                src={src}
+                                alt={alt}
+                                loading="lazy"
+                                className="inline-block max-w-[40%] ml-2 mr-2 align-middle rounded cursor-zoom-in"
+                                style={{ verticalAlign: 'middle' }}
+                                onClick={() => setLightboxSrc(src)}
+                              />
+                            );
+                            cursor = imgRe.lastIndex;
+                          }
+                          const rest = line.slice(cursor);
+                          if (rest) parts.push(...formatInline(rest, `s${sectionIdx}-`, (highlightInfo && highlightInfo.sectionIdx === sectionIdx) ? highlightInfo.query : null));
+                          return (
+                            <p key={`line-${sectionIdx}-${idx}`} style={{ marginBottom: '0.5em' }}>{parts}</p>
+                          );
+                        }
+
+                        // No images, render as formatted text
+                        return (
+                          <p key={`line-${sectionIdx}-${idx}`} style={{ marginBottom: '0.5em' }}>{formatInline(line, `s${sectionIdx}-`, (highlightInfo && highlightInfo.sectionIdx === sectionIdx) ? highlightInfo.query : null)}</p>
+                        );
+                      });
+                    })()
+                  )}
+
+                {lesson.type === "Video" && (
+                  <div className="mt-4 aspect-video bg-gray-300 flex items-center justify-center rounded-lg">
+                    <p className="text-gray-600">Video Player Placeholder</p>
+                  </div>
+                )}
+
+                {isQuiz && (
+                  <div className="mt-6 p-4 bg-white rounded-lg border border-red-200">
+                    <p className="font-semibold text-red-600">Interactive Quiz Placeholder:</p>
+                    <div className="mt-2 space-y-2">
+                      <button className="w-full text-left p-3 border rounded-lg hover:bg-red-50">Option A</button>
+                      <button className="w-full text-left p-3 border rounded-lg hover:bg-red-50">Option B</button>
+                      <button className="w-full text-left p-3 border rounded-lg hover:bg-red-50">Option C</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+              </div>
+
+              {/* SIR JOSHUA: In-lesson AI tutor/chat assistant */}
+              <div className="mt-6">
+                <SirJoshua lesson={lesson} currentSection={current} />
+              </div>
+
+              {/* Navigation for sections */}
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button
+                  onClick={handleBack}
+                  className="flex-1 py-2 px-4 bg-white border border-gray-200 rounded-lg hover:bg-gray-50"
+                >
+                  {isFirst ? 'Back' : 'Previous'}
+                </button>
+
+                <div className="text-sm text-gray-600">Section {sectionIdx + 1} of {sections.length}</div>
+
+                <button
+                  onClick={handleNext}
+                  className="flex-1 py-2 px-4 bg-green-700 text-white font-semibold rounded-lg hover:bg-green-800"
+                >
+                  {isLast ? (isCompleted ? 'Completed' : 'Finish & Earn 5 pts') : 'Next'}
+                </button>
+              </div>
+              {/* Lightbox overlay for image preview */}
+              {lightboxSrc && (
+                <div
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
+                  onClick={() => setLightboxSrc(null)}
+                >
+                  <div className="max-w-[90%] max-h-[90%]">
+                    <img src={lightboxSrc} alt="Preview" className="max-w-full max-h-full rounded-lg shadow-2xl" />
+                  </div>
+                  <button
+                    className="absolute top-4 right-4 text-white text-3xl leading-none"
+                    onClick={(e) => { e.stopPropagation(); setLightboxSrc(null); }}
+                    aria-label=
